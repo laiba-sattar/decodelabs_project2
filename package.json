@@ -1,0 +1,23 @@
+{
+  "name": "library-management-system-api",
+  "version": "1.0.0",
+  "description": "A RESTful API for a Library Management System built with Node.js and Express",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node test-api.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "rest-api",
+    "library-management",
+    "backend"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "b101",
+    "title": "The Great Gatsby",
+    "author": "F. Scott Fitzgerald",
+    "year": 1925,
+    "genre": "Classic",
+    "available": true,
+    "createdAt": "2026-01-10T08:00:00.000Z",
+    "updatedAt": "2026-01-10T08:00:00.000Z"
+  },
+  {
+    "id": "b102",
+    "title": "To Kill a Mockingbird",
+    "author": "Harper Lee",
+    "year": 1960,
+    "genre": "Fiction",
+    "available": true,
+    "createdAt": "2026-01-12T09:30:00.000Z",
+    "updatedAt": "2026-01-12T09:30:00.000Z"
+  },
+  {
+    "id": "b103",
+    "title": "1984",
+    "author": "George Orwell",
+    "year": 1949,
+    "genre": "Dystopian",
+    "available": false,
+    "createdAt": "2026-01-15T11:15:00.000Z",
+    "updatedAt": "2026-01-20T14:22:00.000Z"
+  },
+  {
+    "id": "b104",
+    "title": "Clean Code",
+    "author": "Robert C. Martin",
+    "year": 2008,
+    "genre": "Technology",
+    "available": true,
+    "createdAt": "2026-02-01T10:00:00.000Z",
+    "updatedAt": "2026-02-01T10:00:00.000Z"
+  },
+  {
+    "id": "b105",
+    "title": "The Hobbit",
+    "author": "J.R.R. Tolkien",
+    "year": 1937,
+    "genre": "Fantasy",
+    "available": true,
+    "createdAt": "2026-02-05T16:45:00.000Z",
+    "updatedAt": "2026-02-05T16:45:00.000Z"
+  },
+  {
+    "id": "b_msbdrwh601ml",
+    "title": "english",
+    "author": "laiba",
+    "year": 2000,
+    "genre": "General",
+    "available": true,
+    "createdAt": "2026-08-02T05:49:40.266Z",
+    "updatedAt": "2026-08-02T05:49:40.266Z"
+  }
+]

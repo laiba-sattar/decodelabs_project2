@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Management System - Dashboard & API Explorer</title>
+  <meta name="description" content="A modern, interactive Library Management System dashboard and RESTful API client powered by Node.js & Express.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Vanilla CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navbar -->
+    <header class="navbar">
+      <div class="nav-brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-book-bookmark"></i>
+        </div>
+        <div class="brand-title">
+          <h1>Bibliotheca<span>API</span></h1>
+          <span class="brand-subtitle">Library Management Engine</span>
+        </div>
+      </div>
+
+      <div class="nav-stats">
+        <div class="status-indicator online" id="serverStatusPill">
+          <span class="status-dot"></span>
+          <span id="serverStatusText">API Online (200 OK)</span>
+        </div>
+        <div class="ratelimit-pill">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Rate Limit: <strong id="rateLimitVal">100/100</strong></span>
+        </div>
+        <button id="toggleConsoleBtn" class="btn btn-glass btn-icon-text">
+          <i class="fa-solid fa-terminal"></i>
+          <span>API Console</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="main-content">
+      <!-- KPI Stats Bar -->
+      <section class="stats-grid">
+        <div class="stat-card glass-panel">
+          <div class="stat-icon purple"><i class="fa-solid fa-books"></i></div>
+          <div class="stat-data">
+            <span class="stat-label">Total Books</span>
+            <h3 class="stat-value" id="statTotalBooks">0</h3>
+          </div>
+        </div>
+        <div class="stat-card glass-panel">
+          <div class="stat-icon emerald"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="stat-data">
+            <span class="stat-label">Available on Shelf</span>
+            <h3 class="stat-value" id="statAvailableBooks">0</h3>
+          </div>
+        </div>
+        <div class="stat-card glass-panel">
+          <div class="stat-icon amber"><i class="fa-solid fa-hand-holding-hand"></i></div>
+          <div class="stat-data">
+            <span class="stat-label">Currently Borrowed</span>
+            <h3 class="stat-value" id="statBorrowedBooks">0</h3>
+          </div>
+        </div>
+        <div class="stat-card glass-panel">
+          <div class="stat-icon cyan"><i class="fa-solid fa-layer-group"></i></div>
+          <div class="stat-data">
+            <span class="stat-label">Unique Genres</span>
+            <h3 class="stat-value" id="statTotalGenres">0</h3>
+          </div>
+        </div>
+      </section>
+
+      <!-- De-cluttered Filter Controls Toolbar -->
+      <section class="toolbar-section glass-panel">
+        <!-- Top Toolbar Row: Search + Primary Action -->
+        <div class="toolbar-top-row">
+          <div class="search-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input 
+              type="text" 
+              id="searchInput" 
+              placeholder="Search catalogue by title, author, or keyword..."
+              autocomplete="off"
+            >
+            <button id="clearSearchBtn" class="clear-btn" style="display: none;">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <button id="openAddModalBtn" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i>
+            <span>Add New Book</span>
+          </button>
+        </div>
+
+        <!-- Bottom Toolbar Row: Filters & Segmented Controls -->
+        <div class="filter-controls">
+          <!-- Genre Filter Pills -->
+          <div class="genre-pills" id="genrePillsContainer">
+            <button class="genre-pill active" data-genre="">All Genres</button>
+            <button class="genre-pill" data-genre="Classic">Classic</button>
+            <button class="genre-pill" data-genre="Fiction">Fiction</button>
+            <button class="genre-pill" data-genre="Dystopian">Dystopian</button>
+            <button class="genre-pill" data-genre="Technology">Technology</button>
+            <button class="genre-pill" data-genre="Fantasy">Fantasy</button>
+          </div>
+
+          <div class="filter-controls-right">
+            <!-- Availability Segmented Control -->
+            <div class="segmented-control">
+              <button class="segment-btn active" data-avail="all">All Status</button>
+              <button class="segment-btn" data-avail="true">Available</button>
+              <button class="segment-btn" data-avail="false">Borrowed</button>
+            </div>
+
+            <!-- Refresh Button -->
+            <button id="refreshBtn" class="btn btn-glass icon-only-btn" title="Refresh catalogue data">
+              <i class="fa-solid fa-rotate-right"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catalogue Books Grid -->
+      <section class="catalogue-section">
+        <div class="section-header">
+          <h2>Library Catalogue <span id="catalogueCountBadge" class="badge">0 items</span></h2>
+          <span class="section-subtitle">Real-time sync with Express JSON backend</span>
+        </div>
+
+        <div id="booksGrid" class="books-grid">
+          <!-- Dynamically populated book cards -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state glass-panel" style="display: none;">
+          <div class="empty-icon"><i class="fa-solid fa-book-open"></i></div>
+          <h3>No books match your criteria</h3>
+          <p>Try adjusting your search terms, genre filters, or add a new book to the catalogue.</p>
+          <button id="resetFiltersBtn" class="btn btn-glass">Reset All Filters</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal 1: Add/Edit Book Form -->
+    <div id="bookModal" class="modal-overlay">
+      <div class="modal-card glass-panel">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <div class="modal-icon"><i class="fa-solid fa-book" id="modalIcon"></i></div>
+            <h3 id="modalTitle">Add New Book</h3>
+          </div>
+          <button id="closeBookModalBtn" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <form id="bookForm" novalidate>
+          <input type="hidden" id="bookIdInput">
+          
+          <div class="form-group">
+            <label for="titleInput">Book Title <span class="required">*</span></label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-heading"></i>
+              <input type="text" id="titleInput" placeholder="e.g. The Pragmatic Programmer" required>
+            </div>
+            <span class="field-error" id="titleError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="authorInput">Author Name <span class="required">*</span></label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-feather"></i>
+              <input type="text" id="authorInput" placeholder="e.g. Andrew Hunt, David Thomas" required>
+            </div>
+            <span class="field-error" id="authorError"></span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="yearInput">Publication Year <span class="required">*</span></label>
+              <div class="input-with-icon">
+                <i class="fa-solid fa-calendar-days"></i>
+                <input type="number" id="yearInput" placeholder="e.g. 1999" min="0" max="2027" required>
+              </div>
+              <span class="field-error" id="yearError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="genreInput">Genre / Category</label>
+              <div class="input-with-icon">
+                <i class="fa-solid fa-tag"></i>
+                <input type="text" id="genreInput" placeholder="e.g. Technology">
+              </div>
+              <span class="field-error" id="genreError"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="toggle-label">
+              <span>Current Status</span>
+              <div class="toggle-switch">
+                <input type="checkbox" id="availableInput" checked>
+                <span class="slider"></span>
+              </div>
+              <span id="availableToggleText" class="toggle-text status-available">Available for Checkout</span>
+            </label>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" id="cancelBookBtn" class="btn btn-glass">Cancel</button>
+            <button type="submit" id="saveBookBtn" class="btn btn-primary">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>Save Book</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal 2: Availability Inspector -->
+    <div id="availabilityModal" class="modal-overlay">
+      <div class="modal-card glass-panel modal-sm">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <div class="modal-icon cyan"><i class="fa-solid fa-shield-cat"></i></div>
+            <h3>Availability Diagnostics</h3>
+          </div>
+          <button id="closeAvailModalBtn" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" id="availModalContent">
+          <!-- Dynamic Availability Inspection -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 3: Confirm Delete Modal -->
+    <div id="deleteModal" class="modal-overlay">
+      <div class="modal-card glass-panel modal-sm text-center">
+        <div class="modal-icon danger-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <h3>Delete Book Entry?</h3>
+        <p>Are you sure you want to remove <strong id="deleteBookTitle">this book</strong> from the library database? This action cannot be undone.</p>
+        <div class="modal-footer justify-center">
+          <button id="cancelDeleteBtn" class="btn btn-glass">Cancel</button>
+          <button id="confirmDeleteBtn" class="btn btn-danger">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>Confirm Delete</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating API Live Console Drawer -->
+    <aside id="consoleDrawer" class="console-drawer">
+      <div class="console-header">
+        <div class="console-title">
+          <i class="fa-solid fa-code"></i>
+          <span>Live API Traffic & Response Inspector</span>
+        </div>
+        <div class="console-actions">
+          <button id="clearConsoleBtn" class="btn-icon" title="Clear logs"><i class="fa-solid fa-trash"></i></button>
+          <button id="closeConsoleBtn" class="btn-icon" title="Close drawer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div id="consoleLogs" class="console-logs">
+        <div class="console-welcome-msg">
+          <span class="log-time">[System]</span> Express REST API Inspector ready. Perform actions on the UI to see HTTP request/response traffic in real-time.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
