@@ -55,9 +55,7 @@ decodelabs_project2/
   ```
 - **Development Mode (with auto-reload):**
   ```bash
-  npm run dev
-  ```
-- Server will start at: `http://localhost:3000`
+ DEPLOYED ON RENDER :https://decodelabs-project2-eihp.onrender.com
 
 ### Running Automated Integration Tests
 To execute the comprehensive 23-assertion automated test suite:
